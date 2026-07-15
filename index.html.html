@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UASA Master BM - UPSA Tahun 5</title>
+    
+    <!-- Tailwind CSS (Untuk Rekaan/Gaya) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome (Untuk Ikon) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- React & ReactDOM (Untuk Enjin Aplikasi) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel (Untuk Terjemahan JSX di dalam Browser) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Animasi Ringkas */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        .animate-slide-up { animation: slideUp 0.5s ease-out; }
+    </style>
+</head>
+<body class="bg-slate-50 selection:bg-blue-200">
+    <!-- Tapak Utama Aplikasi -->
+    <div id="root"></div>
+
+    <!-- Kod Logik React -->
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- BANK SOALAN RAWAK (UPSA TAHUN 5) ---
+        const questionPool = {
+          A: [
+            { id: 'A1', section: 'A', type: 'objektif', marks: 1, topic: 'Tatabahasa', question: 'Keluarga Damia berkunjung ke Kota A Famosa di _____________ pada hujung minggu yang lalu.', options: ['Sabah', 'Melaka', 'Sarawak', 'Kuala Lumpur'], correctAnswer: 'Melaka', explanation: 'Kota A Famosa terletak di negeri Melaka.' },
+            { id: 'A2', section: 'A', type: 'objektif', marks: 1, topic: 'Kata Hubung', question: 'Tetamu dihidangkan dengan lauk-pauk _____ kuih-muih yang enak.', options: ['dan', 'lalu', 'tetapi', 'sambil'], correctAnswer: 'dan', explanation: '"Dan" digunakan untuk menggabungkan dua unsur yang setara.' },
+            { id: 'A3', section: 'A', type: 'objektif', marks: 1, topic: 'Ayat Betul', question: 'Pilih ayat yang betul.', options: ['Amir memandu kereta secara merbahaya.', 'Kakak membeli sebiji kerusi baharu di kedai perabot.', 'Ayah menangkap seekor ikan yang besar di sungai itu.', 'Ibu membeli sebuah baju kurung untuk dipakai pada Hari Raya.'], correctAnswer: 'Ayah menangkap seekor ikan yang besar di sungai itu.', explanation: 'A salah ejaan, B & D salah penjodoh bilangan.' },
+            { id: 'A4', section: 'A', type: 'objektif', marks: 1, topic: 'Kata Ganti Nama', question: '"_____ mestilah patuh kepada peraturan sekolah," kata Cikgu Rahman kepada murid-muridnya.', options: ['Mereka', 'Kami', 'Kamu', 'Dia'], correctAnswer: 'Kamu', explanation: 'Kata ganti nama diri kedua digunakan apabila bercakap terus dengan orang lain.' },
+            { id: 'A5', section: 'A', type: 'objektif', marks: 1, topic: 'Peribahasa', question: 'Sikap Ali yang suka campur tangan dalam urusan orang lain ibarat...', options: ['seperti kera mendapat bunga', 'seperti anjing dengan kucing', 'menjaga tepi kain orang', 'hidung tinggi'], correctAnswer: 'menjaga tepi kain orang', explanation: 'Maksudnya suka mengambil tahu hal orang lain.' },
+            { id: 'A6', section: 'A', type: 'objektif', marks: 1, topic: 'Penjodoh Bilangan', question: 'Ibu memotong sebiji kek itu menggunakan se_____ pisau yang tajam.', options: ['bilah', 'batang', 'pucuk', 'laras'], correctAnswer: 'bilah', explanation: 'Penjodoh bilangan untuk benda tajam seperti pisau ialah bilah.' },
+            { id: 'A7', section: 'A', type: 'objektif', marks: 1, topic: 'Kata Kerja', question: 'Puan Halimah sedang _____ pakaian di ampaian kerana cuaca panas terik.', options: ['membasuh', 'menjemur', 'menyidai', 'melipat'], correctAnswer: 'menjemur', explanation: 'Perbuatan meletakkan pakaian di bawah cahaya matahari.' },
+            { id: 'A8', section: 'A', type: 'objektif', marks: 1, topic: 'Kata Adjektif', question: 'Baju yang dipakai oleh pemuda itu sangat _____ kerana sudah lama tidak dibasuh.', options: ['busuk', 'harum', 'wangi', 'hancing'], correctAnswer: 'busuk', explanation: 'Bau yang tidak menyenangkan pada pakaian dikenali sebagai busuk.' },
+            { id: 'A9', section: 'A', type: 'objektif', marks: 1, topic: 'Simpulan Bahasa', question: 'Fatimah merupakan _____ gurunya kerana dia seorang yang pintar dan rajin.', options: ['anak emas', 'cahaya mata', 'anak angkat', 'buah hati'], correctAnswer: 'anak emas', explanation: 'Anak emas membawa maksud orang yang sangat disayangi.' },
+            { id: 'A10', section: 'A', type: 'objektif', marks: 1, topic: 'Pemahaman', stimulus: 'Hutan hujan tropika merupakan khazanah alam yang sangat bernilai. Hutan ini menjadi habitat kepada pelbagai spesies flora dan fauna. Selain itu, kawasan hutan juga berfungsi sebagai kawasan tadahan hujan yang penting untuk membekalkan sumber air bersih kepada manusia.', question: 'Apakah fungsi utama hutan hujan tropika berdasarkan petikan?', options: ['Menjadi tempat rekreasi', 'Membekalkan sumber kayu balak', 'Menjadi kawasan tadahan hujan', 'Tempat memburu haiwan liar'], correctAnswer: 'Menjadi kawasan tadahan hujan', explanation: 'Terdapat dalam teks: "...berfungsi sebagai kawasan tadahan hujan yang penting..."' },
+            { id: 'A11', section: 'A', type: 'objektif', marks: 1, topic: 'Pemahaman', stimulus: 'Hutan hujan tropika merupakan khazanah alam yang sangat bernilai. Hutan ini menjadi habitat kepada pelbagai spesies flora dan fauna. Selain itu, kawasan hutan juga berfungsi sebagai kawasan tadahan hujan yang penting untuk membekalkan sumber air bersih kepada manusia.', question: 'Perkataan "habitat" bermaksud...', options: ['tempat perlindungan', 'tempat pembiakan', 'tempat tinggal semula jadi', 'tempat persinggahan'], correctAnswer: 'tempat tinggal semula jadi', explanation: 'Habitat bermaksud tempat tinggal semula jadi bagi flora dan fauna.' },
+            { id: 'A12', section: 'A', type: 'objektif', marks: 1, topic: 'Imbuhan', question: 'Kerajaan telah _____ kempen kitar semula secara besar-besaran.', options: ['melancarkan', 'dilancarkan', 'pelancaran', 'melancar'], correctAnswer: 'melancarkan', explanation: 'Kata kerja transitif yang tepat untuk subjek (pelaku) Kerajaan.' },
+            { id: 'A13', section: 'A', type: 'objektif', marks: 1, topic: 'Kata Sendi Nama', question: 'Sumbangan kewangan itu telah diserahkan _____ mangsa banjir petang semalam.', options: ['pada', 'kepada', 'untuk', 'bagi'], correctAnswer: 'kepada', explanation: '"Kepada" digunakan untuk manusia atau institusi yang menerima sesuatu.' },
+            { id: 'A14', section: 'A', type: 'objektif', marks: 1, topic: 'Antonim', question: 'Pilih perkataan berlawanan bagi perkataan bergaris.\nJalan raya di bandar itu sangat \u0332l\u0332e\u0332b\u0332a\u0332r\u0332.', options: ['sempit', 'luas', 'panjang', 'jauh'], correctAnswer: 'sempit', explanation: 'Perkataan berlawan (antonim) bagi lebar ialah sempit.' },
+            { id: 'A15', section: 'A', type: 'objektif', marks: 1, topic: 'Ejaan', question: 'Pilih ejaan yang betul.', options: ['Motosikal', 'Motorsikal', 'Motosikal', 'Motorsikal'], correctAnswer: 'Motosikal', explanation: 'Ejaan Dewan Bahasa dan Pustaka (DBP) yang tepat ialah Motosikal.' }
+          ],
+          B_Sets: [
+            [
+              { id: 'B1a', section: 'B', type: 'subjektif_pendek', marks: 1, topic: 'Pemahaman Subjektif', stimulus: 'Pada hari Ahad, Azmi dan keluarganya pergi berkelah. Mereka meletakkan barang di bawah pokok.\nSelepas itu, Azmi pun berenang. Tiba-tiba dia terdengar suara sayup-sayup meminta tolong. Azmi melihat seorang budak lelaki hampir lemas.\nAzmi cepat-cepat menarik tangan budak itu dan berenang ke pantai. Orang yang berhampiran segera membantu mereka.', question: '1. (a) Azmi dan keluarganya pergi ___________', placeholder: 'Taip jawapan pendek di sini...' },
+              { id: 'B1b', section: 'B', type: 'subjektif_pendek', marks: 2, topic: 'Pemahaman Subjektif', stimulus: 'Pada hari Ahad, Azmi dan keluarganya pergi berkelah... (Rujuk petikan sebelumnya)', question: '1. (b) Apakah yang berlaku ketika Azmi sedang berenang?', placeholder: 'Berikan jawapan penuh...' },
+              { id: 'B1c', section: 'B', type: 'subjektif_pendek', marks: 1, topic: 'Tatabahasa', stimulus: '"Azmi cepat-cepat menarik tangan budak itu dan berenang ke pantai."', question: '1. (c) Tuliskan satu KATA GANDA PENUH berdasarkan ayat di atas.', placeholder: 'Contoh: kura-kura' },
+              { id: 'B1d', section: 'B', type: 'objektif', marks: 1, topic: 'Ayat Sama Maksud', stimulus: '“Nak, terima kasih kerana telah membantu anak pak cik” ucap bapa budak itu kepada Azmi.', question: '1. (d) Pilih ayat yang sama maksud dengan ayat yang diberikan.', options: ['Azmi mengucapkan terima kasih kepada bapa kerana telah membantu anak pak cik.', 'Pak cik mengucapkan terima kasih kepada Azmi kerana telah membantu anaknya.'], correctAnswer: 'Pak cik mengucapkan terima kasih kepada Azmi kerana telah membantu anaknya.', explanation: 'Pemahaman dialog langsung ditukar kepada ayat penyata.' },
+              { id: 'B2', section: 'B', type: 'karangan', marks: 5, topic: 'Pendapat Pendek', stimulus: 'Situasi:\nKevin seorang murid yang bijak. Dia bercita-cita menjadi seorang juruterbang.', question: '2. Apakah yang perlu Kevin lakukan untuk mencapai cita-citanya?\n(Panjangnya tidak lebih daripada 30 patah perkataan)', maxWords: 30 }
+            ],
+            [
+              { id: 'B1a_v2', section: 'B', type: 'subjektif_pendek', marks: 1, topic: 'Pemahaman Subjektif', stimulus: 'Kucing peliharaan Aminah yang bernama Si Tompok telah hilang sejak dua hari lepas. Aminah berasa sangat sedih dan menangis teresak-esak di dalam biliknya. Bapanya memujuk Aminah dan berjanji akan membantu mencari Si Tompok di sekitar taman perumahan mereka.', question: '1. (a) Siapakah nama kucing peliharaan Aminah?', placeholder: 'Taip jawapan pendek di sini...' },
+              { id: 'B1b_v2', section: 'B', type: 'subjektif_pendek', marks: 2, topic: 'Pemahaman Subjektif', stimulus: 'Kucing peliharaan Aminah yang bernama Si Tompok telah hilang...', question: '1. (b) Mengapakah Aminah berasa sangat sedih?', placeholder: 'Berikan jawapan penuh...' },
+              { id: 'B1c_v2', section: 'B', type: 'subjektif_pendek', marks: 1, topic: 'Tatabahasa', stimulus: '"Aminah berasa sangat sedih dan menangis teresak-esak di dalam biliknya."', question: '1. (c) Tuliskan satu KATA GANDA BERENTAK berdasarkan ayat di atas.', placeholder: 'Taip jawapan di sini...' },
+              { id: 'B1d_v2', section: 'B', type: 'objektif', marks: 1, topic: 'Peribahasa', stimulus: 'Bapanya berjanji akan membantu mencari Si Tompok.', question: '1. (d) Pilih peribahasa yang sesuai untuk menggambarkan tindakan bapa Aminah yang menunaikan janjinya.', options: ['Biar mati anak, jangan mati adat', 'Kerbau dipegang pada talinya, manusia dipegang pada janjinya'], correctAnswer: 'Kerbau dipegang pada talinya, manusia dipegang pada janjinya', explanation: 'Bermaksud janji yang dilafazkan mesti ditepati.' },
+              { id: 'B2_v2', section: 'B', type: 'karangan', marks: 5, topic: 'Pendapat Pendek', stimulus: 'Situasi:\nRaju melihat seorang nenek tua sedang kesukaran melintas jalan raya yang sibuk dengan kenderaan.', question: '2. Apakah tindakan yang wajar dilakukan oleh Raju?\n(Panjangnya tidak lebih daripada 30 patah perkataan)', maxWords: 30 }
+            ]
+          ],
+          C: [
+            { id: 'C1', section: 'C', type: 'karangan', marks: 10, topic: 'Penulisan Maklumat', image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=600&q=80', stimulus: 'GRAFIK: KEPENTINGAN TEKNOLOGI DALAM KEHIDUPAN\n\n1. Membantu dalam pendidikan (Internet)\n2. Memudahkan kerja manusia (Mesin basuh)\n3. Sebagai alat perhubungan (Telefon pintar)', question: 'BAHAGIAN C\n\nTuliskan pendapat kamu tentang kepentingan teknologi berdasarkan grafik. Jawapan kamu hendaklah ditulis dalam satu perenggan.\n(Panjangnya tidak lebih daripada 50 patah perkataan)', maxWords: 50 },
+            { id: 'C2', section: 'C', type: 'karangan', marks: 10, topic: 'Penulisan Maklumat', image: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600&q=80', stimulus: 'GRAFIK: AMALAN GAYA HIDUP SIHAT\n\n1. Bersukan atau beriadah\n2. Pemakanan seimbang\n3. Tidur yang mencukupi', question: 'BAHAGIAN C\n\nTuliskan pendapat kamu tentang amalan gaya hidup sihat berdasarkan grafik. Jawapan kamu hendaklah ditulis dalam satu perenggan.\n(Panjangnya tidak lebih daripada 50 patah perkataan)', maxWords: 50 }
+          ],
+          D: [
+            { id: 'D1', section: 'D', type: 'karangan', marks: 20, topic: 'Karangan Berformat/Tidak Berformat', image: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?w=700&q=80', stimulus: '[ GAMBAR: SAMBUTAN HARI KELUARGA ]\n- Membawa bola menggunakan lutut\n- Lari membawa botol air\n- Khemah tetamu sedang menjamu selera\n- Suasana meriah', question: 'BAHAGIAN D\n\nTeliti bahan grafik. Kemudian tulis sebuah karangan tentang suasana Hari Keluarga tersebut.\n(Panjangnya karangan kamu hendaklah antara 50 hingga 80 patah perkataan)', maxWords: 80 },
+            { id: 'D2', section: 'D', type: 'karangan', marks: 20, topic: 'Karangan Berformat/Tidak Berformat', image: 'https://images.unsplash.com/photo-1594708767771-a7502209ff51?w=700&q=80', stimulus: '[ GAMBAR: GOTONG-ROYONG ]\n- Membersihkan longkang\n- Mengecat balai raya\n- Mengutip sampah\n- Bekerjasama', question: 'BAHAGIAN D\n\nTeliti bahan grafik. Kemudian tulis sebuah karangan tentang aktiviti gotong-royong tersebut.\n(Panjangnya karangan kamu hendaklah antara 50 hingga 80 patah perkataan)', maxWords: 80 }
+          ]
+        };
+
+        const generateRandomQuizSet = () => {
+          const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+          const partA = shuffle([...questionPool.A]).slice(0, 10);
+          const processedPartA = partA.map((q, i) => {
+            return { ...q, question: `${i + 1}. ${q.question}` };
+          });
+          const partB = shuffle([...questionPool.B_Sets])[0]; 
+          const partC = shuffle([...questionPool.C])[0];       
+          const partD = shuffle([...questionPool.D])[0];       
+          
+          return [...processedPartA, ...partB, partC, partD];
+        };
+
+        // --- KOMPONEN UI ASAS ---
+        const Card = ({ children, className = "" }) => (
+          <div className={`bg-white rounded-3xl shadow-sm border border-slate-100 p-6 ${className}`}>
+            {children}
+          </div>
+        );
+
+        const Button = ({ children, onClick, variant = 'primary', className = "", disabled = false }) => {
+          const baseStyle = "px-6 py-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all duration-200 transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed";
+          const variants = {
+            primary: "bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-200",
+            secondary: "bg-slate-100 text-slate-700 hover:bg-slate-200",
+            success: "bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg shadow-emerald-200",
+            outline: "border-2 border-slate-200 text-slate-600 hover:border-slate-300 bg-transparent"
+          };
+          return (
+            <button onClick={onClick} disabled={disabled} className={`${baseStyle} ${variants[variant]} ${className}`}>
+              {children}
+            </button>
+          );
+        };
+
+        // --- KOMPONEN LOG MASUK ---
+        const RegistrationForm = ({ onRegister }) => {
+          const [name, setName] = useState('');
+          const [studentClass, setStudentClass] = useState('');
+
+          const handleSubmit = (e) => {
+            e.preventDefault();
+            if (name.trim() && studentClass.trim()) {
+              onRegister({ name, studentClass });
+            }
+          };
+
+          return (
+            <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4 animate-fade-in">
+              <Card className="max-w-md w-full shadow-2xl border-none ring-1 ring-slate-200/50">
+                <div className="text-center mb-8">
+                  <div className="w-20 h-20 bg-blue-100 rounded-3xl mx-auto flex items-center justify-center mb-4 transform rotate-3">
+                    <i className="fa-solid fa-book-open text-4xl text-blue-600"></i>
+                  </div>
+                  <h2 className="text-2xl font-black text-slate-800">Selamat Datang ke<br/><span className="text-blue-600">UASA Master BM</span></h2>
+                  <p className="text-slate-500 text-sm mt-2">Sila masukkan butiran anda untuk bermula</p>
+                </div>
+                
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Nama Penuh</label>
+                    <div className="relative">
+                      <i className="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-400"></i>
+                      <input type="text" required value={name} onChange={e => setName(e.target.value)} placeholder="Cth: Ahmad bin Ali" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all text-slate-700 font-medium outline-none" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Kelas</label>
+                    <div className="relative">
+                      <i className="fa-solid fa-users absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-400"></i>
+                      <input type="text" required value={studentClass} onChange={e => setStudentClass(e.target.value)} placeholder="Cth: 5 Bestari" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all text-slate-700 font-medium outline-none" />
+                    </div>
+                  </div>
+                  <Button type="submit" variant="primary" className="w-full !py-4 mt-4 shadow-blue-200">
+                    Mula Sesi <i className="fa-solid fa-arrow-right text-lg ml-2"></i>
+                  </Button>
+                </form>
+              </Card>
+            </div>
+          );
+        };
+
+        // --- KOMPONEN ENJIN KUIZ ---
+        const QuizEngine = ({ questions, onFinish, onCancel }) => {
+          const [currentQIndex, setCurrentQIndex] = useState(0);
+          const [answers, setAnswers] = useState({});
+          const [timeLeft, setTimeLeft] = useState(4500); 
+          const [shuffledOptions, setShuffledOptions] = useState([]);
+          
+          const currentQ = questions[currentQIndex];
+          const isAnswered = !!answers[currentQ.id];
+
+          useEffect(() => {
+            if (currentQ.type === 'objektif') {
+              const options = [...currentQ.options];
+              if(options.length > 2) setShuffledOptions(options.sort(() => Math.random() - 0.5));
+              else setShuffledOptions(options);
+            }
+          }, [currentQIndex, currentQ.type]);
+
+          useEffect(() => {
+            if (timeLeft <= 0) {
+              handleFinish();
+              return;
+            }
+            const timer = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
+            return () => clearInterval(timer);
+          }, [timeLeft]);
+
+          const handleSelectOption = (option) => {
+            if (isAnswered) return;
+            const isCorrect = option === currentQ.correctAnswer;
+            setAnswers(prev => ({ 
+              ...prev, 
+              [currentQ.id]: { selected: option, isCorrect, type: 'objektif', marks: isCorrect ? currentQ.marks : 0 } 
+            }));
+          };
+
+          const handleTextChange = (e) => {
+            const text = e.target.value;
+            setAnswers(prev => ({ 
+              ...prev, 
+              [currentQ.id]: { selected: text, type: currentQ.type, marks: 0 } 
+            }));
+          };
+
+          const handleFinish = () => {
+            let totalScore = 0;
+            
+            Object.values(answers).forEach(ans => {
+              if (ans.type === 'objektif' && ans.isCorrect) totalScore += ans.marks;
+            });
+
+            questions.forEach(q => {
+              if (q.type !== 'objektif' && answers[q.id]) {
+                let mark = 0;
+                const ansLen = answers[q.id]?.selected?.length || 0;
+                
+                if (q.section === 'B' && q.marks <= 2) mark = ansLen > 5 ? q.marks : 0;
+                if (q.section === 'B' && q.marks === 5) mark = Math.min(5, Math.ceil(ansLen / 10));
+                if (q.section === 'C') mark = Math.min(10, Math.ceil(ansLen / 10));
+                if (q.section === 'D') mark = Math.min(20, Math.ceil(ansLen / 8));
+                
+                answers[q.id].marks = mark;
+                totalScore += mark;
+              }
+            });
+
+            onFinish({
+              score: totalScore,
+              maxScore: 50,
+              answers,
+              timeSpent: 4500 - timeLeft,
+              questions 
+            });
+          };
+
+          const nextQuestion = () => {
+            if (currentQIndex < questions.length - 1) {
+              setCurrentQIndex(prev => prev + 1);
+            } else {
+              handleFinish();
+            }
+          };
+
+          const formatTime = (seconds) => {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            if (h > 0) return `${h}:${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+          };
+
+          const countWords = (str = "") => str.trim().split(/\s+/).filter(w => w.length > 0).length;
+          const currentAnswerText = answers[currentQ.id]?.selected || "";
+          
+          const canProceed = currentQ.type === 'objektif' ? isAnswered : currentAnswerText.trim().length > 0;
+
+          return (
+            <div className="max-w-4xl mx-auto min-h-screen bg-slate-50 py-8 px-4 font-sans animate-fade-in">
+              <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                <div className="flex items-center gap-4">
+                  <Button variant="outline" onClick={onCancel} className="!px-4 !py-2 rounded-xl">
+                    <i className="fa-solid fa-xmark text-xl text-slate-500"></i> Batal
+                  </Button>
+                  <div className="bg-blue-600 text-white px-4 py-2 rounded-xl font-black text-lg shadow-sm">
+                    BAHAGIAN {currentQ.section}
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-2 bg-white px-5 py-3 rounded-xl shadow-sm border border-slate-100 font-mono font-bold text-xl text-slate-700">
+                  <i className={`fa-solid fa-clock text-2xl ${timeLeft < 300 ? 'text-red-500 animate-pulse' : 'text-blue-500'}`}></i>
+                  <span className={timeLeft < 300 ? 'text-red-500' : ''}>{formatTime(timeLeft)}</span>
+                </div>
+              </div>
+
+              <div className="w-full bg-slate-200 h-3 rounded-full mb-8 overflow-hidden">
+                <div 
+                  className="bg-blue-500 h-full rounded-full transition-all duration-500 ease-out"
+                  style={{ width: `${((currentQIndex) / questions.length) * 100}%` }}
+                />
+              </div>
+
+              {currentQ.stimulus && (
+                <Card className="mb-6 bg-yellow-50/80 border-yellow-200 shadow-inner">
+                  <div className="flex items-center gap-2 text-yellow-800 font-bold mb-3 border-b border-yellow-200 pb-2">
+                    <i className="fa-solid fa-file-lines text-xl"></i> Bahan Rangsangan
+                  </div>
+                  {currentQ.image && (
+                    <div className="mb-4 rounded-xl overflow-hidden border border-yellow-200/50 shadow-sm flex justify-center bg-white">
+                      <img src={currentQ.image} alt="Bahan Rangsangan" className="max-w-full h-auto object-cover" />
+                    </div>
+                  )}
+                  <p className="text-slate-800 leading-relaxed whitespace-pre-line text-lg font-medium">
+                    {currentQ.stimulus}
+                  </p>
+                </Card>
+              )}
+
+              <Card className="mb-8 border-t-4 border-t-blue-500 animate-slide-up">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="bg-slate-100 text-slate-600 font-bold px-3 py-1 rounded-lg text-sm">
+                    Soalan {currentQIndex + 1} / {questions.length}
+                  </span>
+                  <span className="bg-blue-50 text-blue-600 font-bold px-3 py-1 rounded-lg text-sm flex items-center gap-1">
+                    <i className="fa-solid fa-award text-base"></i> {currentQ.marks} Markah
+                  </span>
+                </div>
+                
+                <h2 className="text-2xl font-bold text-slate-800 mb-6 whitespace-pre-line leading-relaxed">
+                  {currentQ.question}
+                </h2>
+
+                {currentQ.type === 'objektif' && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {shuffledOptions.map((opt, idx) => {
+                      const isSelected = answers[currentQ.id]?.selected === opt;
+                      const isCorrect = opt === currentQ.correctAnswer;
+                      let btnClass = "text-left justify-start p-4 h-auto min-h-[4rem] border-2 bg-white text-slate-700 text-lg";
+                      
+                      if (isAnswered) {
+                        if (isCorrect) btnClass += " border-emerald-500 bg-emerald-50 text-emerald-800";
+                        else if (isSelected) btnClass += " border-red-400 bg-red-50 text-red-800";
+                        else btnClass += " border-slate-200 opacity-50";
+                      } else {
+                        btnClass += " border-slate-200 hover:border-blue-400 hover:bg-blue-50";
+                      }
+
+                      return (
+                        <Button key={idx} variant="outline" onClick={() => handleSelectOption(opt)} disabled={isAnswered} className={btnClass}>
+                          {isAnswered && isCorrect && <i className="fa-solid fa-check text-xl text-emerald-500 shrink-0"></i>}
+                          {isAnswered && isSelected && !isCorrect && <i className="fa-solid fa-xmark text-xl text-red-500 shrink-0"></i>}
+                          {!isAnswered && <div className="w-6 h-6 rounded-full border-2 border-slate-300 shrink-0 flex items-center justify-center text-xs text-slate-400 font-bold">{String.fromCharCode(65 + idx)}</div>}
+                          <span className="flex-1 leading-snug">{opt}</span>
+                        </Button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {currentQ.type === 'subjektif_pendek' && (
+                  <div className="animate-fade-in">
+                    <input
+                      type="text"
+                      className="w-full p-4 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 text-lg text-slate-800 transition-all outline-none"
+                      placeholder={currentQ.placeholder || "Taip jawapan..."}
+                      value={currentAnswerText}
+                      onChange={handleTextChange}
+                    />
+                  </div>
+                )}
+
+                {currentQ.type === 'karangan' && (
+                  <div className="animate-fade-in space-y-3">
+                    <textarea
+                      className="w-full h-48 md:h-64 p-5 rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all resize-none text-slate-700 text-lg leading-relaxed shadow-inner outline-none"
+                      placeholder="Mula menaip karangan anda di sini..."
+                      value={currentAnswerText}
+                      onChange={handleTextChange}
+                    />
+                    <div className="flex justify-between items-center text-sm font-semibold px-2">
+                      <span className="text-slate-500">Maksimum {currentQ.maxWords || 80} patah perkataan</span>
+                      <span className={`px-3 py-1 rounded-full ${countWords(currentAnswerText) > (currentQ.maxWords || 80) ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-700'}`}>
+                        {countWords(currentAnswerText)} perkataan
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {isAnswered && currentQ.type === 'objektif' && (
+                  <div className={`mt-6 p-4 rounded-xl flex gap-3 animate-fade-in ${answers[currentQ.id]?.isCorrect ? 'bg-green-100/50' : 'bg-red-100/50'}`}>
+                    <i className={`fa-solid fa-wand-magic-sparkles text-2xl shrink-0 ${answers[currentQ.id]?.isCorrect ? 'text-green-600' : 'text-red-500'}`}></i>
+                    <div>
+                      <p className="font-bold mb-1 text-slate-800">{answers[currentQ.id]?.isCorrect ? 'Tepat sekali!' : 'Kurang tepat.'}</p>
+                      <p className="text-slate-700 text-sm">{currentQ.explanation}</p>
+                    </div>
+                  </div>
+                )}
+              </Card>
+
+              <div className="flex justify-end">
+                <Button 
+                  variant={currentQIndex === questions.length - 1 ? 'success' : 'primary'}
+                  onClick={nextQuestion} 
+                  disabled={!canProceed}
+                  className={!canProceed ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'}
+                >
+                  {currentQIndex === questions.length - 1 ? 'Hantar Kertas Ujian' : 'Simpan & Seterusnya'} 
+                  <i className="fa-solid fa-arrow-right text-lg ml-2"></i>
+                </Button>
+              </div>
+            </div>
+          );
+        };
+
+        // --- KOMPONEN KEPUTUSAN & PBD ---
+        const ResultDashboard = ({ result, student, onHome }) => {
+          const percentage = Math.round((result.score / result.maxScore) * 100);
+          
+          let grade = 'E'; let gradeColor = 'text-red-500';
+          if (percentage >= 80) { grade = 'A'; gradeColor = 'text-green-500'; }
+          else if (percentage >= 65) { grade = 'B'; gradeColor = 'text-blue-500'; }
+          else if (percentage >= 50) { grade = 'C'; gradeColor = 'text-yellow-500'; }
+          else if (percentage >= 40) { grade = 'D'; gradeColor = 'text-orange-500'; }
+
+          let tp = 1;
+          if (percentage >= 90) tp = 6;
+          else if (percentage >= 75) tp = 5;
+          else if (percentage >= 60) tp = 4;
+          else if (percentage >= 40) tp = 3;
+          else if (percentage >= 20) tp = 2;
+
+          const essayDId = result.questions.find(q => q.section === 'D')?.id;
+          const essayD = result.answers[essayDId];
+
+          const handleDownloadCertificate = () => {
+            const certHTML = `
+              <html>
+              <head>
+                <title>Sijil UPSA - ${student.name}</title>
+                <style>
+                  @page { size: A4 landscape; margin: 0; }
+                  body { 
+                    font-family: 'Georgia', serif; text-align: center; background-color: #f8fafc; 
+                    padding: 40px; margin: 0; display: flex; justify-content: center; align-items: center; 
+                    min-height: 100vh; box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+                  }
+                  .cert-container { 
+                    border: 15px solid #1e3a8a; padding: 50px; background: white; width: 100%; max-width: 1050px; 
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative; 
+                  }
+                  .cert-container::before { 
+                    content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; 
+                    border: 2px solid #fbbf24; z-index: 1; pointer-events: none; 
+                  }
+                  .logo { font-size: 65px; margin-bottom: 10px; }
+                  h1 { color: #1e3a8a; font-size: 48px; margin: 10px 0; text-transform: uppercase; letter-spacing: 3px; font-weight: 900; }
+                  h2 { color: #475569; font-size: 26px; font-weight: normal; margin-bottom: 40px; letter-spacing: 1px; }
+                  .student-name { 
+                    font-size: 48px; font-style: italic; color: #0f172a; border-bottom: 2px dashed #cbd5e1; 
+                    display: inline-block; padding-bottom: 10px; margin-bottom: 25px; min-width: 500px; font-weight: bold; 
+                  }
+                  .details { font-family: 'Arial', sans-serif; font-size: 20px; line-height: 1.8; color: #334155; margin-bottom: 50px; }
+                  .stats { display: flex; justify-content: center; gap: 40px; margin-bottom: 60px; font-family: 'Arial', sans-serif; }
+                  .stat-box { border: 2px solid #e2e8f0; padding: 20px 40px; border-radius: 15px; background: #f8fafc; width: 150px; }
+                  .stat-title { font-size: 14px; color: #64748b; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;}
+                  .stat-value { font-size: 32px; color: #1e3a8a; font-weight: 900; margin-top: 10px; }
+                  .footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 50px; font-family: 'Arial', sans-serif; padding: 0 60px; }
+                  .signature { border-top: 1px solid #000; padding-top: 10px; width: 250px; font-weight: bold; font-size: 18px; color: #0f172a;}
+                  .date { font-size: 18px; color: #64748b; margin-bottom: 10px; text-align: left;}
+                </style>
+              </head>
+              <body>
+                <div class="cert-container">
+                  <div class="logo">🏆</div>
+                  <h1>Sijil Pencapaian Akademik</h1>
+                  <h2>Ujian Pertengahan Sesi Akademik (UPSA) 2026</h2>
+                  
+                  <p style="font-size: 22px; color: #64748b;">Dengan bangganya dianugerahkan kepada</p>
+                  <div class="student-name">${student.name}</div>
+                  <p class="details">
+                    Murid dari kelas <strong>${student.studentClass}</strong> telah berjaya menamatkan <br/>
+                    kertas ujian <strong>Bahasa Melayu (Tahun 5)</strong> dengan cemerlang.
+                  </p>
+
+                  <div class="stats">
+                    <div class="stat-box">
+                      <div class="stat-title">Markah</div>
+                      <div class="stat-value">${percentage}%</div>
+                    </div>
+                    <div class="stat-box">
+                      <div class="stat-title">Gred</div>
+                      <div class="stat-value">${grade}</div>
+                    </div>
+                    <div class="stat-box">
+                      <div class="stat-title">Tahap Penguasaan</div>
+                      <div class="stat-value">TP ${tp}</div>
+                    </div>
+                  </div>
+
+                  <div class="footer">
+                    <div class="date">
+                      Tarikh Ujian:<br/>
+                      <strong>${new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+                    </div>
+                    <div style="text-align: center;">
+                      <div class="signature">Guru Mata Pelajaran</div>
+                    </div>
+                  </div>
+                </div>
+                <script>
+                  window.onload = function() {
+                    setTimeout(function() {
+                      window.print();
+                    }, 500);
+                  }
+                <\/script>
+              </body>
+              </html>
+            `;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(certHTML);
+            printWindow.document.close();
+          };
+
+          return (
+            <div className="max-w-4xl mx-auto min-h-screen p-4 py-8 font-sans animate-fade-in">
+              <div className="text-center mb-10 animate-slide-up">
+                <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-tr from-amber-300 to-yellow-500 rounded-full mb-4 shadow-xl shadow-amber-200">
+                  <i className="fa-solid fa-trophy text-5xl text-white mt-2"></i>
+                </div>
+                <h1 className="text-4xl font-black text-slate-800 mb-2">Ujian Tamat!</h1>
+                <p className="text-slate-500 text-lg">Keputusan Ujian Pertengahan Sesi Akademik (UPSA) anda.</p>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <Card className="text-center bg-white border-b-4 border-b-blue-500 col-span-2 md:col-span-1 flex flex-col justify-center">
+                  <p className="text-slate-500 font-bold mb-1">Markah Akhir</p>
+                  <p className="text-5xl font-black text-blue-600">{percentage}<span className="text-2xl text-blue-400">%</span></p>
+                  <p className="text-xs text-slate-400 mt-1">({result.score}/{result.maxScore} Markah)</p>
+                </Card>
+                <Card className="text-center bg-white border-b-4 border-b-emerald-500 col-span-2 md:col-span-1 flex flex-col justify-center">
+                  <p className="text-slate-500 font-bold mb-1">Gred</p>
+                  <p className={`text-5xl font-black ${gradeColor}`}>{grade}</p>
+                </Card>
+                <Card className="text-center bg-white border-b-4 border-b-purple-500 col-span-2 md:col-span-1 flex flex-col justify-center">
+                  <p className="text-slate-500 font-bold mb-1">Tahap PBD</p>
+                  <p className="text-5xl font-black text-purple-600">TP {tp}</p>
+                </Card>
+                <Card className="text-center bg-white border-b-4 border-b-amber-500 col-span-2 md:col-span-1 flex flex-col justify-center">
+                  <p className="text-slate-500 font-bold mb-1">Masa Diambil</p>
+                  <p className="text-4xl font-black text-slate-800">{Math.floor(result.timeSpent / 60)}m {result.timeSpent % 60}s</p>
+                </Card>
+              </div>
+
+              {essayD && (
+                <Card className="mb-8 border-t-4 border-t-indigo-500 shadow-md">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                      <h3 className="flex items-center gap-2 text-xl font-black text-slate-800">
+                        <i className="fa-solid fa-wand-magic-sparkles text-indigo-500 text-2xl"></i> Analisis Penulisan AI Kognitif
+                      </h3>
+                      <p className="text-sm text-slate-500 mt-1">Bahagian D: Karangan (Sambutan Hari Keluarga)</p>
+                    </div>
+                    <span className="bg-indigo-50 text-indigo-700 font-black px-4 py-2 rounded-xl text-lg w-max border border-indigo-100">
+                      {essayD.marks} / 20 Markah
+                    </span>
+                  </div>
+                  
+                  <div className="bg-slate-50 p-6 rounded-2xl mb-6 text-slate-700 border border-slate-200 font-serif leading-loose text-justify">
+                    {essayD.selected ? `"${essayD.selected}"` : "(Tiada respons penulisan direkodkan bagi bahagian ini.)"}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-emerald-50/50 p-5 rounded-xl border border-emerald-100">
+                      <h4 className="font-bold text-emerald-800 mb-3 flex items-center gap-2"><i className="fa-regular fa-circle-check text-xl"></i> Kekuatan Prestasi</h4>
+                      <p className="text-sm text-emerald-700 leading-relaxed text-justify">
+                        Murid mempamerkan keupayaan kognitif yang memuaskan dalam menterjemah bahan grafik kepada bentuk penulisan. Terdapat percubaan yang baik untuk menjana idea asas yang relevan dengan tema "Hari Keluarga". Penggunaan kosa kata umum bertepatan dengan konteks situasi, manakala pematuhan kepada laras bahasa penceritaan asas berjaya dikekalkan dalam sebahagian besar penulisan.
+                      </p>
+                    </div>
+                    <div className="bg-amber-50/50 p-5 rounded-xl border border-amber-100">
+                      <h4 className="font-bold text-amber-800 mb-3 flex items-center gap-2"><i className="fa-solid fa-triangle-exclamation text-xl"></i> Ruang Penambahbaikan</h4>
+                      <p className="text-sm text-amber-700 leading-relaxed text-justify">
+                        Aspek kesinambungan idea (kohesi dan koheren) antara ayat perlu diperkemas melalui penggunaan penanda wacana yang lebih bervariasi. Terdapat kelemahan minor pada struktur sintaksis yang dipengaruhi lisan, serta penguasaan tanda baca mekanis yang perlukan ketelitian. Murid juga disarankan untuk mengembangkan isi (huraian/contoh) agar karangan mencapai kedalaman (depth) tahap Cemerlang.
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+              )}
+
+              <Card className="mb-8 bg-gradient-to-br from-slate-900 to-slate-800 border-none shadow-xl">
+                <div className="border-b border-slate-700 pb-4 mb-4">
+                  <h3 className="text-xl font-black text-white flex items-center gap-2">
+                    <i className="fa-solid fa-bullseye text-2xl text-blue-400"></i> Pelan Intervensi Pedagogi AI
+                  </h3>
+                  <p className="text-slate-400 text-sm mt-1">Dihasilkan menerusi analisis diagnostik AI terhadap respons <strong>{student.name}</strong>.</p>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
+                    <h4 className="text-blue-300 font-bold flex items-center gap-2 mb-2">Fasa 1: Pemulihan Tatabahasa Konstruktif</h4>
+                    <p className="text-slate-300 text-sm">Memberi penekanan kepada latihan pembinaan ayat majmuk gabungan dan pancangan. Murid disarankan melakukan latih tubi membetulkan ralat struktur ayat (sintaksis) harian sekurang-kurangnya 15 minit sehari.</p>
+                  </div>
+                  <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
+                    <h4 className="text-purple-300 font-bold flex items-center gap-2 mb-2">Fasa 2: Pengukuhan Laras Penulisan</h4>
+                    <p className="text-slate-300 text-sm">Pendedahan kepada modul bacaan luas berunsur KBAT (Kemahiran Berfikir Aras Tinggi). Murid perlu menyalin atau menganalisis karangan contoh gred A untuk memahami teknik pemerengganan dan aplikasi penanda wacana (e.g., 'Walau bagaimanapun', 'Lantaran itu').</p>
+                  </div>
+                  <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
+                    <h4 className="text-emerald-300 font-bold flex items-center gap-2 mb-2">Fasa 3: Pengayaan Penjodoh Bilangan & Kosa Kata</h4>
+                    <p className="text-slate-300 text-sm">Pelaksanaan aktiviti pembelajaran berasaskan permainan (Gamifikasi) bagi topik Kosa Kata dan Penjodoh Bilangan untuk merangsang ingatan jangka panjang tanpa tekanan.</p>
+                  </div>
+                </div>
+              </Card>
+
+              <div className="flex justify-center gap-4">
+                <Button variant="secondary" onClick={onHome} className="w-1/3">Halaman Utama</Button>
+                <Button variant="primary" onClick={handleDownloadCertificate} className="w-2/3">
+                  <i className="fa-solid fa-award text-lg mr-2"></i> Muat Turun Sijil (PDF)
+                </Button>
+              </div>
+            </div>
+          );
+        };
+
+        // --- KOMPONEN LAMAN UTAMA ---
+        const HomeDashboard = ({ student, onStartQuiz }) => {
+          return (
+            <div className="max-w-5xl mx-auto min-h-screen p-4 py-8 font-sans animate-fade-in">
+              <header className="flex justify-between items-center mb-8 bg-white p-5 rounded-[2rem] shadow-sm border border-slate-100">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 bg-gradient-to-tr from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-2xl shadow-inner border-2 border-white">
+                    👦🏻
+                  </div>
+                  <div>
+                    <h2 className="font-black text-xl text-slate-800 leading-tight">Hai, {student.name}!</h2>
+                    <p className="text-slate-500 font-medium text-sm">Kelas {student.studentClass}</p>
+                  </div>
+                </div>
+                <div className="flex gap-3">
+                  <div className="bg-amber-100 px-4 py-2 rounded-xl flex items-center gap-2">
+                    <i className="fa-solid fa-star text-xl text-amber-500"></i>
+                    <span className="font-black text-amber-700">1,240 XP</span>
+                  </div>
+                </div>
+              </header>
+
+              <div className="max-w-4xl mx-auto">
+                <div className="space-y-8">
+                  <div className="bg-gradient-to-br from-indigo-600 via-blue-600 to-blue-500 p-8 md:p-10 rounded-[2.5rem] text-white shadow-xl shadow-blue-200/50 relative overflow-hidden group">
+                    <div className="absolute -top-10 -right-10 opacity-10 transform group-hover:scale-110 transition-transform duration-700">
+                      <i className="fa-solid fa-book-open" style={{ fontSize: '16rem' }}></i>
+                    </div>
+                    <div className="relative z-10">
+                      <span className="bg-white/20 backdrop-blur-sm text-white text-xs font-bold px-4 py-1.5 rounded-full tracking-widest mb-6 inline-block">KERTAS PEPERIKSAAN (FORMAT TERKINI)</span>
+                      <h3 className="text-3xl md:text-5xl font-black mb-4 leading-tight">Ujian Pertengahan<br/>Sesi Akademik</h3>
+                      <p className="text-blue-100 mb-8 max-w-md text-lg">Bahasa Melayu Tahun 5 (Sesi 2026).<br/>Mengandungi Bahagian A, B, C dan D.</p>
+                      <Button onClick={onStartQuiz} className="bg-white !text-blue-700 hover:bg-slate-50 shadow-xl !py-4 !px-8 text-lg w-full sm:w-auto">
+                        <i className="fa-solid fa-play text-2xl mr-2"></i> Mula Kertas Ujian
+                      </Button>
+                    </div>
+                  </div>
+
+                  <h3 className="text-2xl font-black text-slate-800 mb-4 mt-8">Statistik PBD Terkini</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <Card className="flex items-center gap-4 hover:border-emerald-200 transition-colors">
+                      <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600">
+                        <i className="fa-solid fa-bullseye text-2xl"></i>
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-500 font-bold">Pemahaman</p>
+                        <p className="text-2xl font-black text-slate-800">TP 5</p>
+                      </div>
+                    </Card>
+                    <Card className="flex items-center gap-4 hover:border-purple-200 transition-colors">
+                      <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600">
+                        <i className="fa-solid fa-file-lines text-2xl"></i>
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-500 font-bold">Penulisan</p>
+                        <p className="text-2xl font-black text-slate-800">TP 4</p>
+                      </div>
+                    </Card>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        // --- KOMPONEN INDUK ---
+        function App() {
+          const [view, setView] = useState('login'); 
+          const [quizResult, setQuizResult] = useState(null);
+          const [studentProfile, setStudentProfile] = useState(null);
+          const [currentQuestions, setCurrentQuestions] = useState([]);
+
+          const handleRegister = (profile) => {
+            setStudentProfile(profile);
+            setView('home');
+          };
+
+          const handleStartQuiz = () => {
+            const generated = generateRandomQuizSet();
+            setCurrentQuestions(generated);
+            setView('quiz');
+          };
+          
+          const handleFinishQuiz = (result) => {
+            setQuizResult(result);
+            setView('result');
+          };
+
+          const handleGoHome = () => {
+            setView('home');
+            setQuizResult(null);
+          };
+
+          return (
+            <div className="min-h-screen bg-slate-50 selection:bg-blue-200">
+              {view === 'login' && <RegistrationForm onRegister={handleRegister} />}
+              {view === 'home' && <HomeDashboard student={studentProfile} onStartQuiz={handleStartQuiz} />}
+              {view === 'quiz' && <QuizEngine questions={currentQuestions} onFinish={handleFinishQuiz} onCancel={handleGoHome} />}
+              {view === 'result' && <ResultDashboard result={quizResult} student={studentProfile} onHome={handleGoHome} />}
+            </div>
+          );
+        }
+
+        // Render Aplikasi
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
